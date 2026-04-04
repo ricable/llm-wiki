@@ -145,6 +145,16 @@ class ExtractionResult:
     insights: str
     source_filename: str
     source_date: str
+    graph_edges: list[dict[str, str]] = None  # explicit Phase 4 edge output
+
+    def __post_init__(self):
+        if self.graph_edges is None:
+            # Derive graph edges from relations for explicit surfacing
+            self.graph_edges = [
+                {"source": r.get("from", ""), "relation": r.get("relation", ""), "target": r.get("to", "")}
+                for r in self.relations
+                if r.get("from") and r.get("to")
+            ]
 
     @classmethod
     def from_dict(cls, d: dict[str, Any], filename: str, date: str) -> "ExtractionResult":
@@ -330,6 +340,7 @@ class LibrarianAgent:
                 f"- Wiki page: {wiki_link(result.title, source_path)}\n"
                 f"- Concepts updated: {len(concept_paths)}\n"
                 f"- Entities updated: {len(entity_paths)}\n"
+                f"- Graph edges: {len(result.graph_edges)}\n"
                 f"- Tags: {', '.join(result.tags)}\n"
             ),
         )
@@ -339,5 +350,6 @@ class LibrarianAgent:
             "source_page": source_path,
             "concept_pages": concept_paths,
             "entity_pages": entity_paths,
+            "graph_edges": result.graph_edges,  # explicit Phase 4 edge output
             "extraction": result,
         }

@@ -32,12 +32,25 @@ gpu = [
     "torch>=2.0.0",
     "FlagEmbedding>=1.2.0",
 ]
+# Phase 9 — Scale backends
+duckdb = [
+    "duckdb>=0.10.0",
+]
+neo4j = [
+    "neo4j>=5.0.0",
+]
+# All optional backends
+all-backends = [
+    "duckdb>=0.10.0",
+    "neo4j>=5.0.0",
+]
 
 [project.scripts]
 llm-wiki = "src.cli:app"
 ingest = "src.ingest:main"
 query = "src.query:main"
 lint = "src.lint:main"
+research = "src.research_agent:main"
 
 [tool.ruff]
 line-length = 100

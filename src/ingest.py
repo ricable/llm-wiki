@@ -175,7 +175,35 @@ async def ingest_file(file_path: Path, rag, agent: LibrarianAgent, force: bool =
     with console.status("  Synthesizing wiki pages..."):
         result = agent.process(content, file_path.name)
 
-    # Step 4: Mark as ingested
+    # Step 4: Persist graph edges to scalable backend (Phase 9)
+    edges = result.get("graph_edges", [])
+    if edges:
+        with console.status(f"  Persisting {len(edges)} graph edge(s)..."):
+            try:
+                from src.backends import get_backend
+                backend = get_backend()
+                extraction = result["extraction"]
+                for entity in extraction.entities:
+                    await backend.upsert_entity(
+                        name=entity["name"],
+                        entity_type=entity.get("type", "unknown"),
+                        description=entity.get("description", ""),
+                        source=result["source_page"].stem,
+                    )
+                for edge in edges:
+                    if edge.get("source") and edge.get("target"):
+                        await backend.upsert_relation(
+                            from_entity=edge["source"],
+                            relation=edge["relation"],
+                            to_entity=edge["target"],
+                            source=result["source_page"].stem,
+                        )
+                await backend.close()
+                console.print(f"  [green]✓[/green] Graph edges: {len(edges)}")
+            except Exception as exc:
+                console.print(f"  [yellow]Backend persist warning: {exc}[/yellow]")
+
+    # Step 5: Mark as ingested
     mark_ingested(file_path, state)
     save_state(state)
 
