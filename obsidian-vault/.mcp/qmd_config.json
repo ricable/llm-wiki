@@ -1,0 +1,37 @@
+{
+  "mcpServers": {
+    "qmd": {
+      "command": "qmd",
+      "args": ["mcp", "--http"],
+      "description": "QMD hybrid search (BM25 + vector + HyDE) over vault collections"
+    },
+    "lightrag": {
+      "command": "lightrag-server",
+      "args": [
+        "--port", "9621",
+        "--working-dir", "./03_graph/lightrag_storage"
+      ],
+      "description": "LightRAG graph RAG server"
+    }
+  },
+  "collections": {
+    "raw": {
+      "path": "../01_raw",
+      "description": "Immutable raw sources"
+    },
+    "wiki": {
+      "path": "../02_wiki",
+      "description": "Compiled knowledge wiki"
+    }
+  },
+  "search": {
+    "default_strategy": "hybrid",
+    "strategies": {
+      "exact": "bm25",
+      "semantic": "vector",
+      "reasoning": "hyde"
+    },
+    "top_k": 10,
+    "chunk_strategy": "auto"
+  }
+}

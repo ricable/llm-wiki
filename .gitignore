@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
+
+# LightRAG graph storage (binary, large)
+obsidian-vault/03_graph/lightrag_storage/*
+!obsidian-vault/03_graph/lightrag_storage/.gitkeep
+
+# Ingest state
+obsidian-vault/00_meta/.ingest_state.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Obsidian
+obsidian-vault/.obsidian/workspace.json
+obsidian-vault/.obsidian/workspace-mobile.json
