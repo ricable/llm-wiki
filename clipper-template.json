@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "0.1.0",
+  "name": "LLM Wiki Source",
+  "description": "Capture web pages into the llm-wiki raw layer",
+  "path": "01_raw/sources",
+  "noteNameFormat": "{{date:YYYY-MM-DD}} {{title}}",
+  "noteContentFormat": "---\ntitle: {{title}}\nauthor: {{author}}\nurl: {{url}}\ndate: {{date:YYYY-MM-DD}}\ntags: [raw, web-clip]\ntype: raw\n---\n\n# {{title}}\n\n## Abstract\n{{prompt:Summarize the core thesis of this article in 5 bullet points}}\n\n## Metadata\n- **Author:** {{author}}\n- **URL:** {{url}}\n- **Published:** {{published}}\n- **Clipped:** {{date:YYYY-MM-DD}}\n\n---\n\n{{contentHtml|markdown}}\n",
+  "triggers": {
+    "autoIngest": false,
+    "watchDir": "01_raw/sources"
+  },
+  "notes": [
+    "After clipping, run: make ingest FILE=obsidian-vault/01_raw/sources/<filename>",
+    "Or: make watch  (auto-ingests on file creation)"
+  ]
+}
