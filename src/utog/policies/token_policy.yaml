@@ -1,0 +1,43 @@
+# UTOG Token Policy — default configuration
+# Override per-request by passing a policy dict to utog.run()
+
+token_budget:
+  max_input: 8000          # Maximum input tokens before compression kicks in
+  max_output: 2000         # Maximum output tokens to request
+  compression_target: 0.3  # Target: compress to 30% of original when over budget
+  warning_threshold: 0.8   # Warn when input reaches 80% of max_input
+
+cache:
+  enabled: true
+  similarity_threshold: 0.88    # Jaccard similarity threshold for semantic cache hit
+  max_entries: 10000            # Max cache entries before LRU eviction
+  ttl_seconds: 86400            # 24h TTL (0 = no expiry)
+
+mcp:
+  compress_schemas: true
+  max_tools_per_request: 8      # Load at most N tools per request
+  strip_optional_params: true   # Drop optional params from tool schemas
+  truncate_descriptions: 120    # Max chars for tool/param descriptions
+
+context:
+  virtualization_threshold: 6000  # Chars above which context gets virtualized
+  summary_max_tokens: 400          # Max tokens for virtual context summary
+  chunk_size: 1000                 # SQLite chunk size for retrieval
+  top_k_chunks: 4                  # Chunks to retrieve for context expansion
+
+compression:
+  enabled: true
+  min_tokens_to_compress: 500    # Don't compress shorter inputs
+  aggressive_threshold: 12000    # Chars — use aggressive (0.2) ratio above this
+  default_ratio: 0.5             # Default compression ratio
+  aggressive_ratio: 0.2          # Aggressive compression ratio
+
+output:
+  optimize: true
+  max_output_chars: 8000         # Summarize output beyond this
+  detect_format: true            # Auto-detect output type for optimization
+
+routing:
+  auto_detect_code: true         # Detect code-heavy contexts
+  auto_detect_cli: true          # Detect CLI log outputs
+  cache_repeated_queries: true   # Cache queries seen more than once

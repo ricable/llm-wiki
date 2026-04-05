@@ -32,6 +32,9 @@ gpu = [
     "torch>=2.0.0",
     "FlagEmbedding>=1.2.0",
 ]
+utog = [
+    "numpy>=1.26.0",  # optional: enhanced semantic similarity in cache
+]
 
 [project.scripts]
 llm-wiki = "src.cli:app"

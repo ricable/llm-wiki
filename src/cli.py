@@ -13,11 +13,13 @@ from src.ingest import app as ingest_app
 from src.query import app as query_app
 from src.lint import app as lint_app
 from src.watch import app as watch_app
+from src.utog.cli import app as utog_app
 
 app.add_typer(ingest_app, name="ingest", help="Ingest raw files into the knowledge base")
 app.add_typer(query_app, name="query", help="Query the knowledge base")
 app.add_typer(lint_app, name="lint", help="Run vault health checks")
 app.add_typer(watch_app, name="watch", help="Watch for new files and auto-ingest")
+app.add_typer(utog_app, name="utog", help="Unified Token Optimization Gateway")
 
 
 @app.command("status")
