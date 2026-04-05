@@ -31,21 +31,56 @@ MAPS_DIR = WIKI_DIR / "maps"
 @dataclass
 class LightRAGConfig:
     working_dir: str = field(default_factory=lambda: str(GRAPH_DIR))
+
+    # LLM provider: "anthropic" | "ollama"
+    # Set LLM_PROVIDER=ollama to use a local model (e.g. Gemma 4 via Ollama)
+    llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "anthropic"))
+
+    # Cloud: Anthropic model name (ignored when llm_provider=ollama)
     llm_model_name: str = field(default_factory=lambda: os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"))
+
+    # Local: Ollama model name
+    # Default: gemma4:27b — Gemma 4 26B A4B MoE (best open-weight LLM, Apr 2026)
+    local_llm_model: str = field(default_factory=lambda: os.getenv("LOCAL_LLM_MODEL", "gemma4:27b"))
+
+    # Embedding provider: "openai" | "ollama" | "huggingface"
     embedding_provider: str = field(default_factory=lambda: os.getenv("EMBEDDING_PROVIDER", "openai"))
+
+    # Embedding model name
+    # Cloud default: text-embedding-3-small (OpenAI)
+    # Local default: bge-m3 (BAAI/bge-m3 — best open-source embedding model, Apr 2026)
+    #   1024-dim, multilingual, #1 on MTEB leaderboard; pull via: ollama pull bge-m3
+    #   Or run locally with FlagEmbedding: pip install FlagEmbedding  (requires GPU)
     embedding_model: str = field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "text-embedding-3-small"))
+    local_embed_model: str = field(default_factory=lambda: os.getenv("LOCAL_EMBED_MODEL", "bge-m3"))
+
+    # Embedding vector dimension
+    # bge-m3: 1024 | nomic-embed-text: 768 | text-embedding-3-small: 1536
+    embedding_dim: int = field(default_factory=lambda: int(os.getenv("EMBEDDING_DIM", "1024")))
+
+    # Ollama base URL (used when llm_provider=ollama or embedding_provider=ollama)
+    ollama_base_url: str = field(default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
+
     chunk_token_size: int = field(default_factory=lambda: int(os.getenv("LIGHTRAG_CHUNK_SIZE", "1200")))
     chunk_overlap_token_size: int = field(default_factory=lambda: int(os.getenv("LIGHTRAG_CHUNK_OVERLAP", "100")))
     max_async: int = field(default_factory=lambda: int(os.getenv("LIGHTRAG_MAX_ASYNC", "4")))
     max_tokens: int = 8192
     entity_extract_max_gleaning: int = 1
 
+    def is_local(self) -> bool:
+        """True when both LLM and embeddings run locally via Ollama."""
+        return self.llm_provider == "ollama" and self.embedding_provider in ("ollama", "huggingface")
+
 
 # ── LLM Agent ────────────────────────────────────────────────────────────────
 
 @dataclass
 class AgentConfig:
+    # Cloud provider: "anthropic" | "ollama"
+    provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "anthropic"))
     model: str = field(default_factory=lambda: os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"))
+    local_model: str = field(default_factory=lambda: os.getenv("LOCAL_LLM_MODEL", "gemma4:27b"))
+    ollama_base_url: str = field(default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
     max_tokens: int = field(default_factory=lambda: int(os.getenv("AGENT_MAX_TOKENS", "8192")))
     temperature: float = 0.3
     api_key: str = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", ""))
